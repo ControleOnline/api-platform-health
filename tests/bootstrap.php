@@ -30,7 +30,15 @@ spl_autoload_register(static function (string $class): void {
 if (!class_exists('ControleOnline\\Entity\\People')) {
     eval(<<<'PHP'
 namespace ControleOnline\Entity {
-    class People {}
+    class People
+    {
+        public function __construct(private ?int $id = null) {}
+
+        public function getId(): ?int
+        {
+            return $this->id;
+        }
+    }
 
     class User
     {
