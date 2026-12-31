@@ -12,7 +12,11 @@
 
 ### Visão deste módulo
 
-`api-platform-health` é o **backend de saúde da pessoa física** (`HealthDevice`, `HealthMetric`) usado pelo app `ACT` e pelas tools MCP de saúde.
+`api-platform-health` é o **backend de saúde da pessoa física** (`HealthDevice`, `HealthMetric`, `HealthGoal`, resumo em `/health_summary`) usado pelo app `ACT` e pelas tools MCP de saúde.
 
-- Dados de saúde são sensíveis: toda leitura e escrita é restrita à pessoa do usuário autenticado (`HealthSecurityExtension` + processors). A UI não substitui esse enforcement.
+- Dados de saúde são sensíveis: toda leitura e escrita é restrita à pessoa do usuário autenticado (`HealthSecurityExtension`, processors e `HealthCurrentPeople`). A UI não substitui esse enforcement.
+- Qualquer pessoa autenticada usa os endpoints, sempre sobre os próprios dados. Não aceite id de pessoa na requisição.
+- Valores de saúde não entram em log: `HealthPrivacyLogWriter` tira as entidades daqui do log de auditoria, que a equipe consegue ler.
 - Sincronização em lote é idempotente por `(people, type, externalId)`.
+- Datas são gravadas e lidas em UTC (`HealthClock`), porque a API troca o fuso padrão do PHP conforme o usuário.
+- Totais do dia (`HealthTotals`): dentro de um aparelho, um intervalo que se sobrepõe a outro maior é ignorado; entre aparelhos nada é somado, vale o maior.
