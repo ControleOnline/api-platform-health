@@ -52,7 +52,7 @@ class HealthTotalsTest extends TestCase
     private function steps(float $value, string $start, ?string $end, HealthDevice $device): HealthMetric
     {
         return (new HealthMetric())->setType('steps')->setValue($value)->setHealthDevice($device)
-            ->setMeasuredAt(new \DateTimeImmutable('2026-12-30 ' . $start))
-            ->setEndAt($end === null ? null : new \DateTimeImmutable('2026-12-30 ' . $end));
+            ->setMeasuredAt(new \DateTimeImmutable('2026-12-30 ' . $start . ' UTC'))
+            ->setEndAt($end === null ? null : new \DateTimeImmutable('2026-12-30 ' . $end . ' UTC'));
     }
 }
