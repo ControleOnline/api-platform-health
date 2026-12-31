@@ -14,19 +14,19 @@ class HealthDeviceUpsertService
 
     public function upsert(People $people, array $payload): HealthDevice
     {
-        $provider = strtolower(trim((string) ($payload['provider'] ?? '')));
+        $provider = strtolower($this->text($payload['provider'] ?? null, 32) ?? '');
         if (!in_array($provider, HealthDevice::PROVIDERS, true)) {
-            throw new \InvalidArgumentException(sprintf('Unknown device provider "%s"', $provider));
+            throw new \InvalidArgumentException('Unknown device provider');
         }
 
-        $identifier = trim((string) ($payload['identifier'] ?? ''));
+        $identifier = $this->text($payload['identifier'] ?? null, 192) ?? '';
         if ($identifier === '' || mb_strlen($identifier) > 191) {
             throw new \InvalidArgumentException('Device identifier is required (max 191 chars)');
         }
 
-        $kind = strtolower(trim((string) ($payload['kind'] ?? 'other')));
+        $kind = strtolower($this->text($payload['kind'] ?? 'other', 32) ?? 'other');
         if (!in_array($kind, HealthDevice::KINDS, true)) {
-            throw new \InvalidArgumentException(sprintf('Unknown device kind "%s"', $kind));
+            throw new \InvalidArgumentException('Unknown device kind');
         }
 
         $device = $this->manager->getRepository(HealthDevice::class)->findOneBy([

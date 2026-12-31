@@ -47,7 +47,7 @@ final class HealthMetricCatalog
 
     public static function normalizeType(mixed $type): string
     {
-        $normalized = strtolower(trim((string) $type));
+        $normalized = is_scalar($type) ? strtolower(trim((string) $type)) : '';
         self::definition($normalized);
 
         return $normalized;
@@ -72,7 +72,7 @@ final class HealthMetricCatalog
     private static function definition(string $type): array
     {
         if (!isset(self::TYPES[$type])) {
-            throw new \InvalidArgumentException(sprintf('Unknown health metric type "%s"', $type));
+            throw new \InvalidArgumentException('Unknown health metric type');
         }
 
         return self::TYPES[$type];

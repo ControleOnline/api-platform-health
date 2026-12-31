@@ -42,7 +42,7 @@ class HealthSyncServiceTest extends TestCase
         self::assertCount(2, $this->persisted);
         self::assertSame('kg', $this->persisted[0]->getUnit());
         self::assertSame('ble', $this->persisted[0]->getSource());
-        self::assertSame($device, $this->persisted[1]->getDevice());
+        self::assertSame($device, $this->persisted[1]->getHealthDevice());
         self::assertSame($this->people, $this->persisted[1]->getPeople());
     }
 
@@ -85,6 +85,41 @@ class HealthSyncServiceTest extends TestCase
 
         self::assertSame(1, $result['created']);
         self::assertSame([0, 1, 2], array_column($result['errors'], 'index'));
+    }
+
+    public function testRejectedItemIsNeverPersisted(): void
+    {
+        $result = $this->service([])->sync(['metrics' => [
+            ['type' => 'weight', 'value' => 80, 'measuredAt' => '2026-12-30T10:00:00', 'externalId' => 'no-offset'],
+            ['type' => 'steps', 'value' => 10, 'measuredAt' => '2026-12-30T10:00:00Z', 'endAt' => '2026-12-30T09:00:00Z', 'externalId' => 'backwards'],
+            ['type' => ['weight'], 'value' => 80, 'measuredAt' => '2026-12-30T10:00:00Z', 'externalId' => ['a']],
+        ]]);
+
+        self::assertSame(0, $result['created']);
+        self::assertCount(3, $result['errors']);
+        self::assertSame([], $this->persisted);
+    }
+
+    public function testRejectedRepetitionKeepsTheFirstReading(): void
+    {
+        $this->service([])->sync(['metrics' => [
+            ['type' => 'weight', 'value' => 80, 'measuredAt' => '2026-12-30T10:00:00Z', 'externalId' => 'w1'],
+            ['type' => 'weight', 'value' => 95, 'measuredAt' => 'broken', 'externalId' => 'w1'],
+        ]]);
+
+        self::assertCount(1, $this->persisted);
+        self::assertSame(80.0, $this->persisted[0]->getValue());
+    }
+
+    public function testInstantIsStoredInUtcWhateverTheUserTimezone(): void
+    {
+        $this->service([])->sync(['metrics' => [
+            ['type' => 'weight', 'value' => 80, 'measuredAt' => '2026-12-30T23:30:00-05:00', 'externalId' => 'w1'],
+        ]]);
+
+        $stored = $this->persisted[0]->getMeasuredAt();
+        self::assertSame('UTC', $stored->getTimezone()->getName());
+        self::assertSame(strtotime('2026-12-31T04:30:00Z'), $stored->getTimestamp());
     }
 
     public function testRejectsBatchAboveLimit(): void

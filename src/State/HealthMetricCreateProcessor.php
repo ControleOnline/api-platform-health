@@ -5,6 +5,7 @@ namespace ControleOnline\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use ControleOnline\Entity\HealthMetric;
+use ControleOnline\Service\HealthClock;
 use ControleOnline\Service\HealthCurrentPeople;
 use ControleOnline\Service\HealthMetricCatalog;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -30,13 +31,18 @@ final class HealthMetricCreateProcessor implements ProcessorInterface
         }
 
         $people = $this->currentPeople->get();
-        if ($data->getDevice() !== null && $data->getDevice()->getPeople() !== $people) {
+        if ($data->getHealthDevice() !== null && $data->getHealthDevice()->getPeople() !== $people) {
             throw new AccessDeniedException('Device belongs to another person');
         }
 
         try {
             $type = HealthMetricCatalog::normalizeType($data->getType());
             $value = HealthMetricCatalog::normalizeValue($type, $data->getValue());
+            $measuredAt = HealthClock::normalize($data->getMeasuredAt(), 'measuredAt');
+            $endAt = $data->getEndAt() ? HealthClock::normalize($data->getEndAt(), 'endAt') : null;
+            if ($endAt !== null && $endAt < $measuredAt) {
+                throw new \InvalidArgumentException('endAt must not be before measuredAt');
+            }
         } catch (\InvalidArgumentException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
@@ -46,7 +52,9 @@ final class HealthMetricCreateProcessor implements ProcessorInterface
             ->setType($type)
             ->setValue($value)
             ->setUnit(HealthMetricCatalog::unitFor($type))
-            ->setSource($data->getDevice()?->getProvider() ?? 'manual');
+            ->setMeasuredAt($measuredAt)
+            ->setEndAt($endAt)
+            ->setSource($data->getHealthDevice()?->getProvider() ?? 'manual');
 
         return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
     }

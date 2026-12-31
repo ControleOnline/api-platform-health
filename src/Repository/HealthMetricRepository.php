@@ -4,6 +4,7 @@ namespace ControleOnline\Repository;
 
 use ControleOnline\Entity\HealthMetric;
 use ControleOnline\Entity\People;
+use ControleOnline\Service\HealthClock;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -37,5 +38,41 @@ class HealthMetricRepository extends ServiceEntityRepository
         }
 
         return $indexed;
+    }
+
+    public function latest(People $people, string $type, ?\DateTimeImmutable $before = null): ?HealthMetric
+    {
+        $query = $this->createQueryBuilder('metric')
+            ->andWhere('metric.people = :people')
+            ->andWhere('metric.type = :type')
+            ->setParameter('people', $people)
+            ->setParameter('type', $type)
+            ->orderBy('metric.measuredAt', 'DESC')
+            ->addOrderBy('metric.id', 'DESC')
+            ->setMaxResults(1);
+
+        if ($before !== null) {
+            $query->andWhere('metric.measuredAt < :before')->setParameter('before', HealthClock::toStorage($before));
+        }
+
+        return $query->getQuery()->getOneOrNullResult();
+    }
+
+    /**
+     * @return list<HealthMetric> started in [from, to)
+     */
+    public function startedBetween(People $people, array $types, \DateTimeImmutable $from, \DateTimeImmutable $to): array
+    {
+        return $this->createQueryBuilder('metric')
+            ->andWhere('metric.people = :people')
+            ->andWhere('metric.type IN (:types)')
+            ->andWhere('metric.measuredAt >= :from')
+            ->andWhere('metric.measuredAt < :to')
+            ->setParameter('people', $people)
+            ->setParameter('types', $types)
+            ->setParameter('from', HealthClock::toStorage($from))
+            ->setParameter('to', HealthClock::toStorage($to))
+            ->getQuery()
+            ->getResult();
     }
 }
