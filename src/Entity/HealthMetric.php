@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ControleOnline\Controller\SyncHealthMetricsAction;
 use ControleOnline\Repository\HealthMetricRepository;
+use ControleOnline\Service\HealthClock;
 use ControleOnline\State\HealthMetricCreateProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -29,22 +30,22 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(
     normalizationContext: ['groups' => ['health_metric:read']],
     denormalizationContext: ['groups' => ['health_metric:write']],
-    security: "is_granted('ROLE_HUMAN')",
+    security: "is_granted('IS_AUTHENTICATED_FULLY')",
     order: ['measuredAt' => 'DESC'],
     operations: [
-        new Get(security: "is_granted('ROLE_HUMAN')"),
-        new GetCollection(security: "is_granted('ROLE_HUMAN')"),
-        new Post(security: "is_granted('ROLE_HUMAN')", processor: HealthMetricCreateProcessor::class),
+        new Get(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+        new GetCollection(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+        new Post(security: "is_granted('IS_AUTHENTICATED_FULLY')", processor: HealthMetricCreateProcessor::class),
         new Post(
             uriTemplate: '/health_metrics/sync',
             controller: SyncHealthMetricsAction::class,
             deserialize: false,
             read: false,
             write: false,
-            security: "is_granted('ROLE_HUMAN')",
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
             name: 'sync_health_metrics'
         ),
-        new Delete(security: "is_granted('ROLE_HUMAN')"),
+        new Delete(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
     ]
 )]
 class HealthMetric
@@ -59,11 +60,12 @@ class HealthMetric
     #[ORM\JoinColumn(name: 'people_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?People $people = null;
 
+    // Not named "device": ExtraDataService fills any setDevice() with the request's app Device.
     #[ORM\ManyToOne(targetEntity: HealthDevice::class)]
     #[ORM\JoinColumn(name: 'device_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
-    #[ApiFilter(SearchFilter::class, properties: ['device' => 'exact'])]
+    #[ApiFilter(SearchFilter::class, properties: ['healthDevice' => 'exact'])]
     #[Groups(['health_metric:read', 'health_metric:write'])]
-    private ?HealthDevice $device = null;
+    private ?HealthDevice $healthDevice = null;
 
     #[ORM\Column(name: 'type', type: 'string', length: 40, nullable: false)]
     #[ApiFilter(SearchFilter::class, properties: ['type' => 'exact'])]
@@ -93,7 +95,7 @@ class HealthMetric
     #[Groups(['health_metric:read'])]
     private string $source = 'manual';
 
-    #[ORM\Column(name: 'external_id', type: 'string', length: 191, nullable: true)]
+    #[ORM\Column(name: 'external_id', type: 'string', length: 191, nullable: true, options: ['collation' => 'utf8mb4_bin'])]
     #[Groups(['health_metric:read'])]
     private ?string $externalId = null;
 
@@ -103,7 +105,7 @@ class HealthMetric
 
     public function __construct()
     {
-        $this->creationDate = new \DateTimeImmutable();
+        $this->creationDate = HealthClock::toStorage(new \DateTimeImmutable());
         $this->measuredAt = $this->creationDate;
     }
 
@@ -124,14 +126,14 @@ class HealthMetric
         return $this;
     }
 
-    public function getDevice(): ?HealthDevice
+    public function getHealthDevice(): ?HealthDevice
     {
-        return $this->device;
+        return $this->healthDevice;
     }
 
-    public function setDevice(?HealthDevice $device): self
+    public function setHealthDevice(?HealthDevice $healthDevice): self
     {
-        $this->device = $device;
+        $this->healthDevice = $healthDevice;
 
         return $this;
     }
@@ -174,24 +176,24 @@ class HealthMetric
 
     public function getMeasuredAt(): \DateTimeImmutable
     {
-        return $this->measuredAt;
+        return HealthClock::fromStorage($this->measuredAt);
     }
 
     public function setMeasuredAt(\DateTimeImmutable $measuredAt): self
     {
-        $this->measuredAt = $measuredAt;
+        $this->measuredAt = HealthClock::toStorage($measuredAt);
 
         return $this;
     }
 
     public function getEndAt(): ?\DateTimeImmutable
     {
-        return $this->endAt;
+        return $this->endAt === null ? null : HealthClock::fromStorage($this->endAt);
     }
 
     public function setEndAt(?\DateTimeImmutable $endAt): self
     {
-        $this->endAt = $endAt;
+        $this->endAt = $endAt === null ? null : HealthClock::toStorage($endAt);
 
         return $this;
     }
@@ -222,6 +224,6 @@ class HealthMetric
 
     public function getCreationDate(): \DateTimeImmutable
     {
-        return $this->creationDate;
+        return HealthClock::fromStorage($this->creationDate);
     }
 }

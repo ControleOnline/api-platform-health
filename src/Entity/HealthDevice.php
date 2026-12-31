@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Put;
 use ControleOnline\Repository\HealthDeviceRepository;
+use ControleOnline\Service\HealthClock;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -24,12 +25,12 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ApiResource(
     normalizationContext: ['groups' => ['health_device:read']],
     denormalizationContext: ['groups' => ['health_device:write']],
-    security: "is_granted('ROLE_HUMAN')",
+    security: "is_granted('IS_AUTHENTICATED_FULLY')",
     operations: [
-        new Get(security: "is_granted('ROLE_HUMAN')"),
-        new GetCollection(security: "is_granted('ROLE_HUMAN')"),
-        new Put(security: "is_granted('ROLE_HUMAN')"),
-        new Delete(security: "is_granted('ROLE_HUMAN')"),
+        new Get(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+        new GetCollection(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+        new Put(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
+        new Delete(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
     ]
 )]
 class HealthDevice
@@ -57,7 +58,7 @@ class HealthDevice
     #[Groups(['health_device:read'])]
     private string $kind = 'other';
 
-    #[ORM\Column(name: 'identifier', type: 'string', length: 191, nullable: false)]
+    #[ORM\Column(name: 'identifier', type: 'string', length: 191, nullable: false, options: ['collation' => 'utf8mb4_bin'])]
     #[Groups(['health_device:read'])]
     private string $identifier = '';
 
@@ -93,7 +94,7 @@ class HealthDevice
 
     public function __construct()
     {
-        $this->creationDate = new \DateTimeImmutable();
+        $this->creationDate = HealthClock::toStorage(new \DateTimeImmutable());
     }
 
     public function getId(): ?int
@@ -211,18 +212,18 @@ class HealthDevice
 
     public function getLastSyncAt(): ?\DateTimeImmutable
     {
-        return $this->lastSyncAt;
+        return $this->lastSyncAt === null ? null : HealthClock::fromStorage($this->lastSyncAt);
     }
 
     public function setLastSyncAt(?\DateTimeImmutable $lastSyncAt): self
     {
-        $this->lastSyncAt = $lastSyncAt;
+        $this->lastSyncAt = $lastSyncAt === null ? null : HealthClock::toStorage($lastSyncAt);
 
         return $this;
     }
 
     public function getCreationDate(): \DateTimeImmutable
     {
-        return $this->creationDate;
+        return HealthClock::fromStorage($this->creationDate);
     }
 }

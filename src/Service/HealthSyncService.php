@@ -61,11 +61,17 @@ class HealthSyncService
             throw new \InvalidArgumentException('Each metric must be an object');
         }
 
+        // Validate everything before touching the unit of work: a rejected item must leave no trace.
         $type = HealthMetricCatalog::normalizeType($item['type'] ?? '');
         $value = HealthMetricCatalog::normalizeValue($type, $item['value'] ?? null);
-        $externalId = trim((string) ($item['externalId'] ?? ''));
+        $externalId = $this->externalId($item);
         if ($externalId === '' || mb_strlen($externalId) > 191) {
             throw new \InvalidArgumentException('externalId is required (max 191 chars)');
+        }
+        $measuredAt = HealthClock::parse($item['measuredAt'] ?? null, 'measuredAt');
+        $endAt = isset($item['endAt']) ? HealthClock::parse($item['endAt'], 'endAt') : null;
+        if ($endAt !== null && $endAt < $measuredAt) {
+            throw new \InvalidArgumentException('endAt must not be before measuredAt');
         }
 
         $key = $type . '|' . $externalId;
@@ -81,10 +87,10 @@ class HealthSyncService
         $metric
             ->setValue($value)
             ->setUnit(HealthMetricCatalog::unitFor($type))
-            ->setMeasuredAt($this->date($item['measuredAt'] ?? null, 'measuredAt'))
-            ->setEndAt(isset($item['endAt']) ? $this->date($item['endAt'], 'endAt') : null)
+            ->setMeasuredAt($measuredAt)
+            ->setEndAt($endAt)
             ->setSource($source)
-            ->setDevice($device);
+            ->setHealthDevice($device);
 
         return $status;
     }
@@ -93,24 +99,18 @@ class HealthSyncService
     {
         $ids = [];
         foreach ($items as $item) {
-            if (is_array($item) && is_scalar($item['externalId'] ?? null)) {
-                $ids[] = trim((string) $item['externalId']);
+            if (is_array($item)) {
+                $ids[] = $this->externalId($item);
             }
         }
 
         return array_values(array_filter($ids, static fn (string $id) => $id !== ''));
     }
 
-    private function date(mixed $value, string $field): \DateTimeImmutable
+    private function externalId(array $item): string
     {
-        if (!is_string($value) || $value === '') {
-            throw new \InvalidArgumentException(sprintf('%s must be an ISO-8601 date', $field));
-        }
+        $id = $item['externalId'] ?? '';
 
-        try {
-            return new \DateTimeImmutable($value);
-        } catch (\Exception) {
-            throw new \InvalidArgumentException(sprintf('%s must be an ISO-8601 date', $field));
-        }
+        return is_scalar($id) ? trim((string) $id) : '';
     }
 }
