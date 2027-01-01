@@ -1,0 +1,7 @@
+# Here and not in config/packages because the API loads only config/services of the modules.
+doctrine:
+    orm:
+        filters:
+            private_health_schedule:
+                class: ControleOnline\Doctrine\Filter\PrivateHealthScheduleFilter
+                enabled: true
