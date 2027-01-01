@@ -75,4 +75,16 @@ class HealthMetricRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Frees measurements that were only read, for long periods.
+     *
+     * @param list<HealthMetric> $metrics
+     */
+    public function release(array $metrics): void
+    {
+        foreach ($metrics as $metric) {
+            $this->getEntityManager()->detach($metric);
+        }
+    }
 }

@@ -32,6 +32,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     denormalizationContext: ['groups' => ['health_metric:write']],
     security: "is_granted('IS_AUTHENTICATED_FULLY')",
     order: ['measuredAt' => 'DESC'],
+    paginationMaximumItemsPerPage: 500,
     operations: [
         new Get(security: "is_granted('IS_AUTHENTICATED_FULLY')"),
         new GetCollection(security: "is_granted('IS_AUTHENTICATED_FULLY')"),

@@ -3,6 +3,7 @@
 namespace ControleOnline\Controller;
 
 use ControleOnline\Service\HealthClock;
+use ControleOnline\Service\HealthDailyTotalsService;
 use ControleOnline\Service\HealthGoalService;
 use ControleOnline\Service\HealthSummaryService;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,6 +22,7 @@ class HealthOverviewController
     public function __construct(
         private readonly HealthSummaryService $summaries,
         private readonly HealthGoalService $goals,
+        private readonly HealthDailyTotalsService $dailyTotals,
     ) {
     }
 
@@ -28,6 +30,19 @@ class HealthOverviewController
     public function summary(Request $request): JsonResponse
     {
         return $this->respond(fn (): array => $this->summaries->summary(HealthClock::timezone($request->query->all()['tz'] ?? null)));
+    }
+
+    #[Route('/health_daily_totals', name: 'health_daily_totals', methods: ['GET'])]
+    public function dailyTotals(Request $request): JsonResponse
+    {
+        $query = $request->query->all();
+
+        return $this->respond(fn (): array => $this->dailyTotals->totals(
+            $query['type'] ?? null,
+            $query['from'] ?? null,
+            $query['to'] ?? null,
+            HealthClock::timezone($query['tz'] ?? null)
+        ));
     }
 
     #[Route('/health_goals', name: 'health_goals_read', methods: ['GET'])]

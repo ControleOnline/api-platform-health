@@ -8,6 +8,9 @@ namespace ControleOnline\Service;
  */
 final class HealthMetricCatalog
 {
+    /** Totals of a period, which need a start and an end. */
+    private const CUMULATIVE = ['steps', 'distance', 'active_calories', 'total_calories', 'sleep_duration'];
+
     private const TYPES = [
         'weight' => ['kg', 500],
         'height' => ['m', 3],
@@ -33,11 +36,46 @@ final class HealthMetricCatalog
         'active_calories' => ['kcal', 20000],
         'total_calories' => ['kcal', 30000],
         'sleep_duration' => ['min', 1440],
+        'blood_glucose' => ['mg/dL', 2000],
+        // Physical assessment: circumferences...
+        'neck' => ['cm', 300],
+        'shoulders' => ['cm', 300],
+        'chest' => ['cm', 300],
+        'waist' => ['cm', 300],
+        'abdomen' => ['cm', 300],
+        'hip' => ['cm', 300],
+        'biceps' => ['cm', 300],
+        'biceps_left' => ['cm', 300],
+        'biceps_right' => ['cm', 300],
+        'forearm' => ['cm', 300],
+        'forearm_left' => ['cm', 300],
+        'forearm_right' => ['cm', 300],
+        'thigh' => ['cm', 300],
+        'thigh_left' => ['cm', 300],
+        'thigh_right' => ['cm', 300],
+        'calf' => ['cm', 300],
+        'calf_left' => ['cm', 300],
+        'calf_right' => ['cm', 300],
+        // ...and skinfolds.
+        'skinfold_biceps' => ['mm', 150],
+        'skinfold_triceps' => ['mm', 150],
+        'skinfold_subscapular' => ['mm', 150],
+        'skinfold_chest' => ['mm', 150],
+        'skinfold_midaxillary' => ['mm', 150],
+        'skinfold_suprailiac' => ['mm', 150],
+        'skinfold_abdominal' => ['mm', 150],
+        'skinfold_thigh' => ['mm', 150],
+        'skinfold_calf' => ['mm', 150],
     ];
 
     public static function types(): array
     {
         return array_keys(self::TYPES);
+    }
+
+    public static function isCumulative(string $type): bool
+    {
+        return in_array($type, self::CUMULATIVE, true);
     }
 
     public static function unitFor(string $type): string

@@ -1,19 +1,20 @@
 {
   "version": "1.0.0",
-  "rc": 3,
-  "branch": "rc/1.0.0-rc.3",
-  "baseMaster": "2ec2d65f602ff63d99ea3a77239e3f2c06e94c45",
+  "rc": 4,
+  "branch": "rc/1.0.0-rc.4",
+  "baseMaster": "a60292f504472ac41ca31f323fa880fe37f258d3",
   "tasks": [
-    2492
+    2498
   ],
   "taskRepository": "ControleOnline/app-community",
   "frozen": true,
   "repositories": {
-    "ControleOnline/api-platform-health": "8d7253fe5f07c3b10067012fbd11b031abdd2db9"
+    "ControleOnline/api-platform-health": "8242c27f74377fca09d1a0ce854fd15144d9dc81"
   },
   "composition": {
-    "task-2492": [
-      "05f9c9d25d41c3ef5ab9a926f5e7687ec7b79759"
+    "task-2498": [
+      "1cc0a339",
+      "95e9436"
     ]
   },
   "validation": {
