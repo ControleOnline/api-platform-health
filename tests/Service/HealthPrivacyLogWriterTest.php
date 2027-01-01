@@ -2,6 +2,7 @@
 
 namespace ControleOnline\Tests\Service;
 
+use ControleOnline\Entity\HealthDeviceReport;
 use ControleOnline\Entity\HealthMetric;
 use ControleOnline\Entity\People;
 use ControleOnline\Service\HealthPrivacyLogWriter;
@@ -37,5 +38,6 @@ class HealthPrivacyLogWriterTest extends TestCase
         self::assertCount(1, $statements);
         self::assertStringNotContainsString('82.4', json_encode($statements));
         self::assertFalse($writer->write('entity', 'delete', HealthMetric::class, 1, ['value' => 82.4]));
+        self::assertFalse($writer->write('entity', 'insert', HealthDeviceReport::class, 1, ['report' => '{}']));
     }
 }

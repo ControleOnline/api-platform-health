@@ -3,6 +3,7 @@
 namespace ControleOnline\Service;
 
 use ControleOnline\Entity\HealthDevice;
+use ControleOnline\Entity\HealthDeviceReport;
 use ControleOnline\Entity\HealthGoal;
 use ControleOnline\Entity\HealthMetric;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
@@ -14,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 #[AsDecorator(SystemLogWriter::class)]
 class HealthPrivacyLogWriter extends SystemLogWriter
 {
-    private const PRIVATE = [HealthDevice::class, HealthGoal::class, HealthMetric::class];
+    private const PRIVATE = [HealthDevice::class, HealthDeviceReport::class, HealthGoal::class, HealthMetric::class];
 
     public function write(
         string $type,
