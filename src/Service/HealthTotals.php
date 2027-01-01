@@ -56,6 +56,18 @@ final class HealthTotals
     }
 
     /**
+     * A day of the person, local time. A night belongs to the day it ends: it starts from 18:00 of the day before on.
+     *
+     * @return array{\DateTimeImmutable, \DateTimeImmutable} [from, to)
+     */
+    public static function window(string $type, \DateTimeImmutable $day): array
+    {
+        return $type === 'sleep_duration'
+            ? [$day->modify('-1 day')->setTime(18, 0), $day->setTime(18, 0)]
+            : [$day, $day->modify('+1 day')];
+    }
+
+    /**
      * Spans that do not overlap and add up to the most (weighted interval scheduling). Of intervals that cross
      * only in part one is left out entirely: a little may be missing, nothing is counted twice.
      *

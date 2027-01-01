@@ -52,3 +52,8 @@ namespace ControleOnline\Entity {
 }
 PHP);
 }
+
+// Same for the catalog of operations, provided by controleonline/common.
+if (!interface_exists('ControleOnline\\Service\\ApiCatalog\\ApiCatalogContributorInterface')) {
+    eval('namespace ControleOnline\Service\ApiCatalog; interface ApiCatalogContributorInterface { public function endpoints(): array; }');
+}
