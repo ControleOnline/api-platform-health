@@ -57,3 +57,7 @@ PHP);
 if (!interface_exists('ControleOnline\\Service\\ApiCatalog\\ApiCatalogContributorInterface')) {
     eval('namespace ControleOnline\Service\ApiCatalog; interface ApiCatalogContributorInterface { public function endpoints(): array; }');
 }
+
+if (!class_exists('ControleOnline\\Entity\\PeopleSchedule')) {
+    eval('namespace ControleOnline\Entity; class PeopleSchedule { public function __construct(private string $context = "") {} public function getContext(): string { return $this->context; } public function setContext(string $context): self { $this->context = $context; return $this; } }');
+}
