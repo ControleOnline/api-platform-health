@@ -19,4 +19,4 @@
 - Valores de saúde não entram em log: `HealthPrivacyLogWriter` tira as entidades daqui do log de auditoria, que a equipe consegue ler.
 - Sincronização em lote é idempotente por `(people, type, externalId)`.
 - Datas são gravadas e lidas em UTC (`HealthClock`), porque a API troca o fuso padrão do PHP conforme o usuário.
-- Totais do dia (`HealthTotals`): dentro de um aparelho, um intervalo que se sobrepõe a outro maior é ignorado; entre aparelhos nada é somado, vale o maior.
+- Totais do dia (`HealthTotals`): dentro de um aparelho, um intervalo que se sobrepõe a outro maior é ignorado; aparelhos que mandam intervalos curtos se completam (no mesmo horário vale o maior, horários diferentes se somam); quem manda só o total do dia concorre por inteiro; sono de dois aparelhos nunca se soma.
