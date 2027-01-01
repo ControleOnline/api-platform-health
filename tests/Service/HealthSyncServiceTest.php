@@ -122,6 +122,17 @@ class HealthSyncServiceTest extends TestCase
         self::assertSame(strtotime('2026-12-31T04:30:00Z'), $stored->getTimestamp());
     }
 
+    public function testStepsPerHourKeepTheirInterval(): void
+    {
+        $result = $this->service([])->sync(['metrics' => [
+            ['type' => 'steps', 'value' => 320, 'measuredAt' => '2026-12-30T08:00:00-03:00', 'endAt' => '2026-12-30T09:00:00-03:00', 'externalId' => 'ble:020000000001:steps:2026123008'],
+            ['type' => 'steps', 'value' => 510, 'measuredAt' => '2026-12-30T09:00:00-03:00', 'endAt' => '2026-12-30T10:00:00-03:00', 'externalId' => 'ble:020000000001:steps:2026123009'],
+        ]]);
+
+        self::assertSame([2, []], [$result['created'], $result['errors']]);
+        self::assertSame(['count', '2026-12-30 12:00'], [$this->persisted[0]->getUnit(), $this->persisted[0]->getEndAt()->format('Y-m-d H:i')]);
+    }
+
     public function testRejectsBatchAboveLimit(): void
     {
         $this->expectException(\InvalidArgumentException::class);
