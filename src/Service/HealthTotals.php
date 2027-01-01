@@ -35,6 +35,18 @@ final class HealthTotals
         return $best;
     }
 
+    /**
+     * A day of the person, local time. A night belongs to the day it ends: it starts from 18:00 of the day before on.
+     *
+     * @return array{\DateTimeImmutable, \DateTimeImmutable} [from, to)
+     */
+    public static function window(string $type, \DateTimeImmutable $day): array
+    {
+        return $type === 'sleep_duration'
+            ? [$day->modify('-1 day')->setTime(18, 0), $day->setTime(18, 0)]
+            : [$day, $day->modify('+1 day')];
+    }
+
     private static function deviceTotal(array $metrics): array
     {
         $spans = array_map(static fn (HealthMetric $metric): array => [

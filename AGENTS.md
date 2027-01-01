@@ -20,3 +20,4 @@
 - Sincronização em lote é idempotente por `(people, type, externalId)`.
 - Datas são gravadas e lidas em UTC (`HealthClock`), porque a API troca o fuso padrão do PHP conforme o usuário.
 - Totais do dia (`HealthTotals`): dentro de um aparelho, um intervalo que se sobrepõe a outro maior é ignorado; entre aparelhos nada é somado, vale o maior.
+- IAs conectadas (MCP): `HealthApiCatalog` declara o que elas podem ler. Só leitura, só da pessoa autenticada, sem parâmetro de pessoa.

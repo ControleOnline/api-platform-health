@@ -93,16 +93,12 @@ class HealthSummaryService
         return $totals;
     }
 
-    /**
-     * Last night: sleep that started from 18:00 yesterday on and before 18:00 today, local time.
-     */
     private function sleep(People $people, \DateTimeImmutable $today): ?array
     {
         $best = HealthTotals::best($this->metrics->startedBetween(
             $people,
             ['sleep_duration'],
-            $today->modify('-1 day')->setTime(18, 0),
-            $today->setTime(18, 0)
+            ...HealthTotals::window('sleep_duration', $today)
         ));
 
         return $best === null ? null : [
